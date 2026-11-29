@@ -1,4 +1,4 @@
-const PREFIX='onestate-admin-independent-shell-',CACHE=PREFIX+'1-v10';
+const PREFIX='onestate-admin-independent-shell-',CACHE=PREFIX+'11-academy';
 const SHELL=['./index.html','./manifest.webmanifest','./app.js','./icon-192.png','./icon-512.png','./icon-maskable.png'];
 const URLS=SHELL.map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(URLS.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
