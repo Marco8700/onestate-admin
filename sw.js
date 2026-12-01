@@ -1,5 +1,5 @@
-const PREFIX='onestate-admin-independent-shell-',CACHE=PREFIX+'ha-v8-20261201';
-const SHELL=['./index.html','./ocr.html','./manifest.webmanifest','./app.js','./icon-192.png','./icon-512.png','./icon-maskable.png'];
+const PREFIX='onestate-admin-independent-shell-',CACHE=PREFIX+'ha-v9-duty-20261201';
+const SHELL=['./index.html','./manifest.webmanifest','./app.js','./icon-192.png','./icon-512.png','./icon-maskable.png'];
 SHELL.push(...["./v4-academy-icon.webp", "./v4-academy.webp", "./v4-ai-orb.webp", "./v4-faq-icon.webp", "./v4-faq.webp", "./v4-favorites-icon.webp", "./v4-favorites.webp", "./v4-game-dialect.webp", "./v4-game-hero.webp", "./v4-game-match.webp", "./v4-game-million.webp", "./v4-game-sentence.webp", "./v4-game-speed.webp", "./v4-game-true.webp", "./v4-games-icon.webp", "./v4-games.webp", "./v4-guided-icon.webp", "./v4-guided.webp", "./v4-hero.webp", "./v4-law-ABUSE.webp", "./v4-law-AC.webp", "./v4-law-ARMY.webp", "./v4-law-CHAT.webp", "./v4-law-CLAN.webp", "./v4-law-GZ.webp", "./v4-law-MD.webp", "./v4-law-MEDIA.webp", "./v4-law-POLICE.webp", "./v4-law-RP.webp", "./v4-law-hero.webp", "./v4-narrator-icon.webp", "./v4-narrator.webp", "./v4-news-icon.webp", "./v4-news.webp", "./v4-penalties-icon.webp", "./v4-penalties.webp", "./v4-preferences-icon.webp", "./v4-preferences.webp", "./v4-quiz-icon.webp", "./v4-quiz.webp", "./v4-search-icon.webp", "./v4-search.webp", "./v4-sound-icon.webp", "./v4-sound.webp", "./v4-stats-icon.webp", "./v4-stats.webp", "./v4-videos-icon.webp", "./v4-videos.webp", "./v4-welcome.webp", "./v4-wizard-icon.webp", "./v4-wizard.webp", "./v4-zones-icon.webp", "./v4-zones.webp"]);
 SHELL.push('./v4-journey.webp');
 const URLS=SHELL.map(x=>new URL(x,self.registration.scope).href);
@@ -18,5 +18,3 @@ if(req.mode==='navigate'&&(u.pathname===base.pathname||u.pathname===base.pathnam
 
 if(URLS.includes(u.href))e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(req)||fetch(req)})())});
 
-// Cache pinned OCR runtime requests where browser service-worker interception is supported.
-self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!=='https://cdn.jsdelivr.net'||!/^\/npm\/tesseract\.js(?:@6\.0\.1|\-core@6\.0\.0)\//.test(u.pathname))return;e.respondWith((async()=>{let c=await caches.open(CACHE),r=await c.match(e.request);if(r)return r;r=await fetch(e.request);if(r.ok||r.type==='opaque')await c.put(e.request,r.clone()).catch(()=>{});return r})())});
