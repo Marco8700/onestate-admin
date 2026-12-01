@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
       EDITION: ${{ inputs.edition }}
@@ -30,9 +30,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Verify preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+          ls "$ANDROID_HOME/platforms"
       - name: Prepare local web assets and Capacitor project
         run: |
           python3 - <<'PY'
@@ -62,7 +66,7 @@ jobs:
           app_name = 'HELPER ACADEMY' if edition == 'PUBLIC' else 'ACADEMY ADMIN'
           config = {'appId': app_id, 'appName': app_name, 'webDir': 'www', 'server': {'hostname': 'localhost', 'androidScheme': 'https'}}
           (project / 'capacitor.config.json').write_text(json.dumps(config))
-          package = {'name': 'helper-academy-' + edition.lower(), 'version': '9.0.0', 'private': True, 'dependencies': {'@capacitor/core': '8.3.4', '@capacitor/android': '8.3.4'}, 'devDependencies': {'@capacitor/cli': '8.3.4'}}
+          package = {'name': 'helper-academy-' + edition.lower(), 'version': '9.0.0', 'private': True, 'dependencies': {'@capacitor/core': '8.6.3', '@capacitor/android': '8.6.3'}, 'devDependencies': {'@capacitor/cli': '8.6.3'}}
           (project / 'package.json').write_text(json.dumps(package))
           PY
       - name: Generate Android project
@@ -74,8 +78,9 @@ jobs:
       - name: Apply original launcher icon
         working-directory: .apk-build
         run: |
-          python3 -m pip install --user Pillow
-          python3 - <<'PY'
+          python3 -m venv "$RUNNER_TEMP/icon-venv"
+          "$RUNNER_TEMP/icon-venv/bin/python" -m pip install Pillow
+          "$RUNNER_TEMP/icon-venv/bin/python" - <<'PY'
           from PIL import Image, ImageOps
           from pathlib import Path
           image = Image.open('www/icon-512.png').convert('RGBA')
